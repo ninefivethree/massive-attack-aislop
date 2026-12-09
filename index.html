@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b10">
+  <title>group four project</title>
+  <style>
+    :root {
+      --ink: #080b10;
+      --navy: #102a45;
+      --blue: #80b9d2;
+      --pale: #dcecf0;
+      --paper: #f7f8f5;
+      --orange: #f14800;
+      --muted: #77909c;
+      --line: rgba(16, 42, 69, .19);
+      --serif: "Alegreya", serif;
+      --sans: "Nunito Sans", sans-serif;
+      --mono: "Martian Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      padding: clamp(28px, 5vw, 76px) clamp(28px, 7vw, 108px) 96px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(2.2%);
+      transition: opacity .55s ease, transform .7s cubic-bezier(.2, .7, .2, 1), visibility .55s;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      z-index: 1
+    }
+
+    .slide:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none
+    }
+
+    .light {
+      background: var(--paper);
+      color: var(--navy)
+    }
+
+    .blue {
+      background: var(--pale);
+      color: var(--navy)
+    }
+
+    .dark {
+      background: var(--ink);
+      color: var(--paper)
+    }
+
+    .light:before,
+    .blue:before {
+      background: radial-gradient(ellipse at 82% 18%, rgba(128, 185, 210, .17), transparent 40%), linear-gradient(115deg, transparent 58%, rgba(16, 42, 69, .025) 58.1%, transparent 58.3%)
+    }
+
+    .dark:before {
+      background: radial-gradient(ellipse at 77% 54%, rgba(25, 75, 111, .42), transparent 42%), linear-gradient(130deg, transparent 60%, rgba(128, 185, 210, .06) 60.1%, transparent 60.3%)
+    }
+
+    .eyebrow,
+    .kicker {
+      font: 11px/1.5 var(--mono);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      opacity: .72
+    }
+
+    .slide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: clamp(22px, 4vh, 48px)
+    }
+
+    .wordmark {
+      font-size: 12px;
+      letter-spacing: .23em;
+      font-weight: 600
+    }
+
+    .index-mark {
+      font: 11px var(--mono);
+      opacity: .6
+    }
+
+    .display {
+      font-weight: 400;
+      letter-spacing: -.065em;
+      line-height: .9;
+      margin: 0
+    }
+
+    .title-xl {
+      font-size: clamp(76px, 15vw, 220px)
+    }
+
+    .title-lg {
+      font-size: clamp(42px, 7.5vw, 104px)
+    }
+
+    .title-md {
+      font-size: clamp(34px, 5vw, 68px)
+    }
+
+    .italic {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -.05em
+    }
+
+    .accent {
+      color: var(--orange)
+    }
+
+    .hairline {
+      height: 1px;
+      background: currentColor;
+      opacity: .22
+    }
+
+    .subtle {
+      opacity: .68
+    }
+
+    .cover {
+      justify-content: center
+    }
+
+    .cover:after {
+      content: "";
+      position: absolute;
+      right: 9vw;
+      top: 10%;
+      width: 40vw;
+      height: 75%;
+      border: 1px solid rgba(128, 185, 210, .27);
+      border-radius: 50%;
+      transform: rotate(33deg);
+      z-index: -1
+    }
+
+    .cover-art {
+      position: absolute;
+      right: 10vw;
+      top: 16%;
+      width: min(36vw, 510px);
+      height: 64%;
+      border-radius: 50%;
+      border: 1px solid rgba(128, 185, 210, .18);
+      transform: rotate(-26deg);
+      background: linear-gradient(145deg, transparent 28%, rgba(128, 185, 210, .1), transparent 69%);
+      filter: blur(.2px)
+    }
+
+    .cover .overline {
+      margin: 0 0 20px 8px
+    }
+
+    .cover h1 {
+      position: relative;
+      z-index: 1
+    }
+
+    .cover .subtitle {
+      font-size: clamp(17px, 2vw, 24px);
+      line-height: 1.45;
+      max-width: 560px;
+      margin: 32px 0 0 8px;
+      color: #c5d5dc
+    }
+
+    .cover .tagline {
+      position: absolute;
+      right: 10%;
+      bottom: 22%;
+      font: italic clamp(18px, 2.1vw, 28px) var(--serif);
+      color: var(--blue)
+    }
+
+    .cover .cover-foot {
+      position: absolute;
+      left: clamp(28px, 7vw, 108px);
+      bottom: 128px;
+      font: 10px var(--mono);
+      letter-spacing: .13em;
+      opacity: .55
+    }
+
+    .orbit {
+      position: absolute;
+      right: 16%;
+      top: 23%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 0 10px rgba(241, 108, 53, .11), 0 0 0 1px var(--orange)
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8vw;
+      align-items: center;
+      flex: 1
+    }
+
+    .source-copy .artist {
+      font: italic clamp(28px, 4vw, 48px) var(--serif);
+      margin: 12px 0 4px
+    }
+
+    .source-copy .track {
+      font-size: clamp(18px, 2vw, 24px);
+      letter-spacing: .05em
+    }
+
+    .source-copy .context {
+      max-width: 440px;
+      font-size: 15px;
+      line-height: 1.75;
+      margin-top: 35px;
+      color: #496374
+    }
+
+    .player-wrap {
+      align-self: center;
+      width: 100%;
+      padding: 24px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .62);
+      box-shadow: 0 20px 60px rgba(16, 42, 69, .07)
+    }
+
+    .player-wrap .eyebrow {
+      margin-bottom: 20px
+    }
+
+    .player-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 150px;
+      max-width: 660px;
+      border: 0;
+      background: transparent
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 7vw;
+      flex: 1;
+      align-items: center
+    }
+
+    .analysis-lead {
+      font: italic clamp(24px, 3vw, 42px)/1.18 var(--serif);
+      max-width: 420px;
+      margin: 25px 0;
+      color: #315b73
+    }
+
+    .theme-list {
+      border-top: 1px solid var(--line)
+    }
+
+    .theme {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start
+    }
+
+    .theme .num {
+      font: 11px var(--mono);
+      color: var(--orange);
+      padding-top: 3px
+    }
+
+    .theme h3 {
+      margin: 0 0 5px;
+      font-weight: 500;
+      font-size: 16px
+    }
+
+    .theme p {
+      margin: 0;
+      line-height: 1.5;
+      color: #58717f;
+      font-size: 13px
+    }
+
+    .thesis {
+      font: italic clamp(21px, 2.5vw, 32px)/1.25 var(--serif);
+      max-width: 860px;
+      margin: 30px 0 0 auto;
+      color: var(--navy);
+      border-left: 2px solid var(--orange);
+      padding: 3px 0 3px 20px
+    }
+
+    .concepts {
+      background: #e8f0f1;
+      color: var(--navy)
+    }
+
+    .concept-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 18px
+    }
+
+    .concept-top .title-lg {
+      max-width: 790px
+    }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: rgba(16, 42, 69, .16);
+      margin-top: clamp(25px, 5vh, 52px);
+      border: 1px solid rgba(16, 42, 69, .16)
+    }
+
+    .concept {
+      background: #edf3f3;
+      padding: clamp(16px, 2.3vw, 29px);
+      min-height: 155px;
+      position: relative
+    }
+
+    .concept.selected {
+      background: #102a45;
+      color: var(--paper)
+    }
+
+    .concept .n {
+      font: 10px var(--mono);
+      color: var(--orange);
+      letter-spacing: .13em
+    }
+
+    .concept h3 {
+      font-size: clamp(15px, 1.8vw, 22px);
+      font-weight: 500;
+      margin: 13px 0 8px;
+      letter-spacing: .02em
+    }
+
+    .concept p {
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 0;
+      max-width: 320px;
+      opacity: .76
+    }
+
+    .selected-badge {
+      position: absolute;
+      right: 17px;
+      top: 17px;
+      border: 1px solid rgba(241, 108, 53, .7);
+      border-radius: 100px;
+      padding: 5px 8px;
+      color: var(--orange);
+      font: 9px var(--mono);
+      letter-spacing: .1em
+    }
+
+    .selection-note {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 20px
+    }
+
+    .selection-note strong {
+      font: italic clamp(20px, 2.6vw, 32px) var(--serif);
+      font-weight: 400
+    }
+
+    .note {
+      color: var(--muted);
+      font: 14px/1.55 var(--mono);
+    }
+
+    .reserved {
+      justify-content: center
+    }
+
+    .reserved .reserved-content {
+      max-width: 850px;
+      margin: auto 0
+    }
+
+    .reserved .field {
+      font: 11px var(--mono);
+      letter-spacing: .16em;
+      color: var(--orange);
+      margin-bottom: 16px
+    }
+
+    .reserved h2 {
+      margin-bottom: 35px
+    }
+
+    .reserved .note {
+      font: 14px/1.7 var(--sans);
+      max-width: 650px;
+      padding: 22px 24px
+    }
+
+    .reserved .margin-note {
+      position: absolute;
+      right: 8vw;
+      bottom: 18%;
+      font: italic 18px var(--serif);
+      opacity: .45;
+      writing-mode: vertical-rl
+    }
+
+    .slide5 {
+      background: #102a45;
+      color: var(--paper)
+    }
+
+    .slide5:before {
+      background: radial-gradient(ellipse at 83% 30%, rgba(128, 185, 210, .27), transparent 32%), linear-gradient(135deg, transparent 58%, rgba(128, 185, 210, .08) 58.1%, transparent 58.3%)
+    }
+
+    .mood-slide {
+      padding-bottom: 94px
+    }
+
+    .mood-head {
+      margin-bottom: 18px
+    }
+
+    .mood-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      margin: 0 0 20px
+    }
+
+    .mood-caption p {
+      font: italic 17px var(--serif);
+      margin: 0;
+      color: #42677b
+    }
+
+    .mood-caption span {
+      font: 10px var(--mono);
+      letter-spacing: .1em;
+      opacity: .6
+    }
+
+    .mood-frame {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050609;
+      border-radius: 2px;
+      padding: clamp(5px, 1vw, 14px);
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(10, 32, 49, .16)
+    }
+
+    .mood-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain
+    }
+
+    .experience {
+      background: #f4f6f3;
+      color: var(--navy)
+    }
+
+    .experience-layout {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: clamp(25px, 5vw, 70px);
+      flex: 1;
+      min-height: 0;
+      align-items: center
+    }
+
+    .mockup {
+      position: relative;
+      margin: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center
+    }
+
+    .mockup img {
+      display: block;
+      width: 100%;
+      height: min(58vh, 600px);
+      object-fit: contain;
+      filter: drop-shadow(0 18px 24px rgba(16, 42, 69, .15))
+    }
+
+    .mockup.phone img {
+      height: min(57vh, 620px)
+    }
+
+    .mockup figcaption {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 13px;
+      color: #405d6c
+    }
+
+    .mockup figcaption b {
+      font: 10px var(--mono);
+      letter-spacing: .12em;
+      color: var(--orange);
+      display: block;
+      margin-bottom: 4px
+    }
+
+    .extra-slot {
+      position: absolute;
+      right: 0;
+      bottom: 15%;
+      border: 1px dashed rgba(16, 42, 69, .26);
+      padding: 10px 13px;
+      font: 9px var(--mono);
+      letter-spacing: .08em;
+      opacity: .54;
+      transform: translateX(35%);
+      writing-mode: vertical-rl
+    }
+
+    .closing {
+      justify-content: center
+    }
+
+    .closing .closing-line {
+      width: min(60vw, 850px);
+      height: 1px;
+      background: linear-gradient(90deg, var(--orange), rgba(128, 185, 210, .2), transparent);
+      margin: 38px 0
+    }
+
+    .closing .margin-note {
+      font: italic clamp(18px, 2.2vw, 27px) var(--serif);
+      color: var(--blue);
+      max-width: 420px
+    }
+
+    .closing .reserved-content {
+      max-width: 750px
+    }
+
+    .closing .note {
+      margin-top: 35px;
+      color: #c5c9c9;
+    }
+
+    .controls {
+      position: fixed;
+      z-index: 20;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 74px;
+      padding: 0 clamp(22px, 4vw, 62px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--paper);
+      pointer-events: none
+    }
+
+    .controls>* {
+      pointer-events: auto
+    }
+
+    .controls:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, rgba(8, 11, 16, .93), rgba(8, 11, 16, .72));
+      z-index: -1
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .nav-btn,
+    .fs-btn {
+      border: 1px solid rgba(220, 236, 240, .3);
+      background: transparent;
+      color: inherit;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background .2s, border .2s
+    }
+
+    .nav-btn:hover,
+    .fs-btn:hover {
+      background: rgba(220, 236, 240, .12);
+      border-color: var(--blue)
+    }
+
+    .nav-btn:disabled {
+      opacity: .32;
+      cursor: default
+    }
+
+    .counter {
+      font: 11px var(--mono);
+      letter-spacing: .13em;
+      margin-left: 10px;
+      min-width: 60px
+    }
+
+    .counter .current {
+      color: var(--blue)
+    }
+
+    .progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(220, 236, 240, .12)
+    }
+
+    .progress span {
+      display: block;
+      width: 12.5%;
+      height: 100%;
+      background: var(--orange);
+      transition: width .5s ease
+    }
+
+    .nav-hint {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font: 9px var(--mono);
+      letter-spacing: .11em;
+      opacity: .46
+    }
+
+    .fs-btn {
+      font-size: 17px
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0
+    }
+
+    @media(max-width:800px) {
+      .slide {
+        padding: 27px 26px 91px
+      }
+
+      .slide-head {
+        margin-bottom: 22px
+      }
+
+      .source-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-content: center
+      }
+
+      .source-copy .context {
+        margin-top: 17px
+      }
+
+      .player-wrap {
+        padding: 14px
+      }
+
+      .player-wrap iframe {
+        height: 150px
+      }
+
+      .analysis-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        align-content: center
+      }
+
+      .analysis-lead {
+        margin: 14px 0;
+        font-size: 25px
+      }
+
+      .theme {
+        padding: 10px 0
+      }
+
+      .theme p {
+        font-size: 12px
+      }
+
+      .thesis {
+        margin-top: 15px
+      }
+
+      .concepts {
+        overflow-y: auto
+      }
+
+      .concepts-grid {
+        grid-template-columns: 1fr 1fr;
+        margin-top: 24px
+      }
+
+      .concept {
+        min-height: 137px;
+        padding: 15px
+      }
+
+      .selection-note {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding-top: 15px
+      }
+
+      .selected-badge {
+        position: static;
+        display: inline-block;
+        margin-top: 10px
+      }
+
+      .title-xl {
+        font-size: clamp(58px, 15vw, 112px)
+      }
+
+      .cover .tagline {
+        right: 10%;
+        bottom: 19%
+      }
+
+      .cover .subtitle {
+        max-width: 75%;
+        font-size: 17px
+      }
+
+      .cover-art {
+        right: 7%;
+        width: 58vw
+      }
+
+      .mood-frame {
+        flex: initial;
+        height: 58vh
+      }
+
+      .mood-caption {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px
+      }
+
+      .experience-layout {
+        grid-template-columns: 1fr 1fr;
+        gap: 13px
+      }
+
+      .mockup img,
+      .mockup.phone img {
+        height: 48vh
+      }
+
+      .mockup figcaption {
+        font-size: 11px
+      }
+
+      .extra-slot {
+        display: none
+      }
+
+      .nav-hint {
+        display: none
+      }
+
+      .slide5 .reserved-content {
+        margin: auto 0
+      }
+    }
+
+    @media(max-width:520px) {
+      .slide {
+        padding: 24px 20px 85px
+      }
+
+      .slide-head {
+        margin-bottom: 16px
+      }
+
+      .title-lg {
+        font-size: clamp(36px, 10vw, 54px)
+      }
+
+      .source-copy .artist {
+        font-size: 30px
+      }
+
+      .source-copy .context {
+        font-size: 13px
+      }
+
+      .analysis-grid {
+        gap: 12px
+      }
+
+      .analysis-lead {
+        font-size: 21px
+      }
+
+      .theme {
+        grid-template-columns: 27px 1fr;
+        gap: 10px;
+        padding: 8px 0
+      }
+
+      .theme h3 {
+        font-size: 14px
+      }
+
+      .theme p {
+        font-size: 11px
+      }
+
+      .thesis {
+        font-size: 19px;
+        margin-top: 12px
+      }
+
+      .concepts-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 1px
+      }
+
+      .concept {
+        min-height: 145px
+      }
+
+      .concept h3 {
+        font-size: 14px
+      }
+
+      .concept p {
+        font-size: 10px
+      }
+
+      .selection-note strong {
+        font-size: 20px
+      }
+
+      .note {
+        font-size: 10px
+      }
+
+      .cover .subtitle {
+        max-width: 90%;
+        margin-top: 22px
+      }
+
+      .cover .tagline {
+        bottom: 20%;
+        right: 8%;
+        font-size: 18px
+      }
+
+      .cover .cover-foot {
+        left: 20px;
+        bottom: 112px
+      }
+
+      .reserved h2 {
+        font-size: 44px
+      }
+
+      .reserved .note {
+        font-size: 12px;
+        padding: 16px
+      }
+
+      .mood-frame {
+        height: 53vh
+      }
+
+      .mood-caption p {
+        font-size: 15px
+      }
+
+      .experience-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 8px
+      }
+
+      .mockup {
+        align-items: center
+      }
+
+      .mockup img,
+      .mockup.phone img {
+        height: 31vh;
+        max-width: 100%
+      }
+
+      .mockup figcaption {
+        align-self: stretch;
+        margin-top: 4px
+      }
+
+      .controls {
+        height: 64px;
+        padding: 0 16px
+      }
+
+      .counter {
+        margin-left: 4px
+      }
+
+      .nav-btn,
+      .fs-btn {
+        width: 34px;
+        height: 34px
+      }
+
+      .closing .margin-note {
+        font-size: 19px
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+      *,
+      *:before,
+      *:after {
+        transition: none !important;
+        scroll-behavior: auto !important
+      }
+    }
+  </style>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;700&family=Alegreya:ital@400;700&family=Nunito+Sans:wght@400;700&display=swap">
+</head>
+
+<body>
+  <main class="deck" id="deck" aria-label="Презентация ELSEWHERE">
+    <section class="slide dark cover active" aria-label="Слайд 1. Титульный">
+      <div class="cover-art" aria-hidden="true"></div>
+      <p class="eyebrow overline">Концепт сервиса · исследование песни</p>
+      <h1 class="display title-xl">ELSE<br><span class="italic">WHERE</span></h1>
+      <p class="subtitle">Персональный сервис для исследования воображаемых миров,<br>вдохновлённый <i>Group Four</i>
+        группы Massive Attack.</p>
+    </section>
+
+    <section class="slide light" aria-label="Слайд 2. Исходная песня">
+      <header class="slide-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">02 / ИСТОЧНИК</span>
+      </header>
+      <div class="source-grid">
+        <div class="source-copy">
+          <p class="eyebrow">Точка отправления</p>
+          <h2 class="display title-lg">ИСХОДНАЯ<br><span class="italic">ТОЧКА</span></h2>
+          <p class="artist">Massive Attack</p>
+          <p class="track">Group Four</p>
+          <div class="hairline" style="max-width:310px;margin-top:25px"></div>
+          <p class="context">Песня задаёт оптику проекта: снаружи — тихая, повторяющаяся ночная смена; внутри —
+            пространство, которому не нужны стены и пропуска. Это исходная точка для пяти концепций.</p>
+        </div>
+        <div class="player-wrap"><iframe title="Group Four — Massive Attack в Apple Music"
+            allow="autoplay *; encrypted-media *;" frameborder="0" height="150"
+            style="width:100%;max-width:660px;overflow:hidden;background:transparent;"
+            sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+            src="https://embed.music.apple.com/us/album/group-four/724466069?i=724467042"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide blue" aria-label="Слайд 3. Анализ песни">
+      <header class="slide-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">03 / ПРОЧТЕНИЕ</span>
+      </header>
+      <div class="analysis-grid">
+        <div>
+          <p class="eyebrow">Внешний мир / внутренний мир</p>
+          <h2 class="display title-md">МИР<br>ВО МНЕ</h2>
+          <p class="analysis-lead">Он следит за экранами.<br>Но его мысли — вне кадра.</p>
+          <div class="kicker">Ночной охранник · чай в термосе · боевые искусства · мысли без границ</div>
+        </div>
+        <div class="theme-list">
+          <article class="theme"><span class="num">01</span>
+            <div>
+              <h3>Наблюдение ↔ самоощущение</h3>
+              <p>Камеры видят пост, но не могут заглянуть в сознание того, кто за ними наблюдает.</p>
+            </div>
+          </article>
+          <article class="theme"><span class="num">02</span>
+            <div>
+              <h3>Распорядок ↔ воображение</h3>
+              <p>Замки, болты, обходы и тренировки повторяются; внутренний мир каждый раз может быть новым.</p>
+            </div>
+          </article>
+          <article class="theme"><span class="num">03</span>
+            <div>
+              <h3>Замкнутость ↔ свобода</h3>
+              <p>Тело остаётся в коридоре, а воображение свободно перемещается куда угодно.</p>
+            </div>
+          </article>
+          <article class="theme"><span class="num">04</span>
+            <div>
+              <h3>Экран ↔ переживание</h3>
+              <p>Манекены и журналы показывают чужие образы; мечта становится личным опытом.</p>
+            </div>
+          </article>
+          <article class="theme"><span class="num">05</span>
+            <div>
+              <h3>Часы ↔ безвременье</h3>
+              <p>Смена измеряется часами, но в грёзах время течёт иначе.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide concepts" aria-label="Слайд 4. Пять концепций">
+      <header class="slide-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">04 / ПЯТЬ
+          НАПРАВЛЕНИЙ</span></header>
+      <div class="concept-top">
+        <div>
+          <p class="eyebrow">Из песни — в пять возможных сервисов</p>
+          <h2 class="display title-lg">ПЯТЬ<br><span class="italic">КОНЦЕПЦИЙ</span></h2>
+        </div>
+      </div>
+      <div class="concepts-grid">
+        <article class="concept selected"><span class="n">01 — ВООБРАЖЕНИЕ</span><span
+            class="selected-badge">ВЫБРАНО</span>
+          <h3>ELSEWHERE</h3>
+          <p>Постоянные миры из воспоминаний, интересов и настроения: создавать, находить новое, возвращаться или
+            блуждать без цели — из любопытства и ради передышки.</p>
+        </article>
+        <article class="concept"><span class="n">02 — НАБЛЮДЕНИЕ</span>
+          <h3>NIGHTWATCH</h3>
+          <p>Игра с камерами, где аномалии в разных местах складываются в скрытые истории.</p>
+        </article>
+        <article class="concept"><span class="n">03 — СВЯЗЬ</span>
+          <h3>THE MIDNIGHT EXCHANGE</h3>
+          <p>Анонимные разговоры, аудиозаметки и тихое общество для тех, кто не спит ночью.</p>
+        </article>
+        <article class="concept"><span class="n">04 — УСТОЙЧИВОСТЬ</span>
+          <h3>SOFT ARMOUR</h3>
+          <p>Академия личной устойчивости: небольшие упражнения, вымышленные дисциплины и пояса.</p>
+        </article>
+        <article class="concept"><span class="n">05 — ПАУЗА</span>
+          <h3>THE UNOCCUPIED</h3>
+          <p>Небольшие творческие и наблюдательные занятия для свободных минут — без культа продуктивности.</p>
+        </article>
+        <article class="concept" style="background:#dce8e8"><span class="n">ОТ ОБЫДЕННОГО — К НЕОГРАНИЧЕННОМУ</span>
+          <h3 style="font-family:var(--serif);font-style:italic">Внутреннее пространство</h3>
+          <p>Пять ответов на один вопрос: что может происходить, пока внешне ничего не происходит?</p>
+        </article>
+      </div>
+      <aside class="selection-note"><strong>Выбранная концепция: ELSEWHERE</strong>
+        <div class="note">
+          [ДОБАВЬТЕ СВОЁ ОБОСНОВАНИЕ ВЫБОРА — этот текст можно заменить
+          прямо в HTML.]</div>
+      </aside>
+    </section>
+
+    <section class="slide slide5 reserved" aria-label="Слайд 5. Самостоятельная разработка">
+      <header class="slide-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">05 / РАБОТА С ИИ</span>
+      </header>
+      <div class="reserved-content">
+        <h2 class="display title-lg">
+          ЧТО СДЕЛАЛ<br><span class="italic">НЕ РОБОТ</span>
+        </h2>
+        <div class="note">
+          Потребовались неоднократные ревизии как анализа песни, как идей концепций, так и визуального языка
+          чтобы добиться более-менее внятного результата от ИИ-ассистента.
+          Финальный проект является четвертой или пятой итерацией над идеей, потому что дальше бороться с ассистентом
+          мне не захотелось.
+          <br>
+          <br>
+          Без рефборда мокап получился очень скучный и некрасивый. Визуал и текст некоторых слайдов я выборочно
+          отредактировал вручную чтобы хоть частично улучшить неуклюжий, громоздкий голос ассистента. Результатом я не
+          доволен.
+        </div>
+      </div>
+      <span class="margin-note">
+        Может быть я конечно злой старый дед<br>но работать с ИИ мне все еще категорически не нравится
+      </span>
+    </section>
+
+    <section class="slide blue mood-slide" aria-label="Слайд 6. Визуальный язык">
+      <header class="slide-head mood-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">06 /
+          НАСТРОЕНИЕ</span></header>
+      <div class="mood-caption">
+        <div>
+          <p class="eyebrow" style="margin:0 0 5px">РЕФБОРД</p>
+        </div><span>ПЕРВИЧНЫЙ ВИЗУАЛЬНЫЙ РЕФЕРЕНС</span>
+      </div>
+      <div class="mood-frame"><img src="assets/moodboard.png"
+          alt="Широкая доска настроения: экспериментальный редакционный дизайн, голубая палитра и образы электронной музыки">
+      </div>
+    </section>
+
+    <section class="slide experience" aria-label="Слайд 7. Макеты продукта">
+      <header class="slide-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">07 / ПРОДУКТОВЫЕ
+          МАКЕТЫ</span></header>
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:12px">
+        <div>
+          <p class="eyebrow">От обычного устройства к личному миру</p>
+          <h2 class="display title-md">МОКАПЫ</h2>
+        </div><span class="kicker">ОБЫЧНАЯ BLUETOOTH-ГАРНИТУРА → ВООБРАЖЕНИЕ</span>
+      </div>
+      <div class="experience-layout">
+        <figure class="mockup phone"><img src="assets/mockup-homescreen.png"
+            alt="Смартфон с главным экраном ELSEWHERE и сохранёнными мирами The Open Sky, Glass Garden и Blue Hour">
+          <figcaption><b>01 / ВЫБРАТЬ МИР</b>Главный экран: подключение через обычную Bluetooth-гарнитуру, вход в The
+            Open Sky и возвращение в сохранённые места.</figcaption>
+        </figure>
+        <figure class="mockup"><img src="assets/mockup-dreamscape.png"
+            alt="Вид от первого лица при входе в воображаемый мир: руки, вода, архитектура и луна">
+          <figcaption><b>02 / ПЕРЕЙТИ ГРАНИЦУ</b>В вымышленной логике сервиса обычные Bluetooth-схемы и антенны
+            наушников влияют на мозговую активность пользователя и позволяют ему ощутить воображаемый мир как реальный.
+          </figcaption>
+        </figure>
+    </section>
+
+    <section class="slide dark closing reserved" aria-label="Слайд 8. Заключение">
+      <header class="slide-head"><span class="wordmark">ELSEWHERE</span><span class="index-mark">08 / ФИНАЛ</span>
+      </header>
+      <div class="reserved-content">
+        <h2 class="display title-lg">ЗАКЛЮЧЕНИЕ</h2>
+        <div class="closing-line"></div>
+        <p class="margin-note">Физически здесь.<br>Где угодно внутри.</p>
+        <div class="note" aria-label="Редактируемое заключение">
+          Мне не понравился мой опыт работы с ИИ. Мне не нравится его стиль письма и дизайна; избавиться от них не
+          удалось. Я не понимаю, почему от статистического агрегатора ожидают чего-либо, кроме статистического
+          агрегирования. Мне жаль, что отныне большая часть интернета будет выглядеть как медианный монстр
+          Франкенштейна, собранный из лендингов SaaS-стартапов. Альбом <i>Mezzanine</i> такого отношения к себе уж точно
+          не заслуживает.
+          <br>
+          <br>
+          Я намерен продолжить писать код руками.
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Управление презентацией">
+    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    <div class="nav-group"><button class="nav-btn" id="prev" aria-label="Предыдущий слайд"
+        title="Предыдущий слайд (←)">←</button><button class="nav-btn" id="next" aria-label="Следующий слайд"
+        title="Следующий слайд (→ или пробел)">→</button><span class="counter" aria-live="polite"><span class="current"
+          id="current">01</span> / 08</span></div>
+    <span class="nav-hint">← → · ПРОБЕЛ</span>
+    <button class="fs-btn" id="fullscreen" aria-label="На весь экран" title="На весь экран">⛶</button>
+  </nav>
+  <script>
+    (() => { const slides = [...document.querySelectorAll('.slide')], prev = document.getElementById('prev'), next = document.getElementById('next'), current = document.getElementById('current'), progress = document.getElementById('progress'), fullscreen = document.getElementById('fullscreen'); let index = 0, touchX = null; function show(n) { index = Math.max(0, Math.min(slides.length - 1, n)); slides.forEach((s, i) => { s.classList.toggle('active', i === index); s.setAttribute('aria-hidden', i === index ? 'false' : 'true') }); current.textContent = String(index + 1).padStart(2, '0'); progress.style.width = ((index + 1) / slides.length * 100) + '%'; prev.disabled = index === 0; next.disabled = index === slides.length - 1 } function step(d) { show(index + d) } prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1)); document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.fullscreenElement) { document.exitFullscreen(); return } if (e.target.isContentEditable) return; if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); step(1) } else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1) } else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1) }); fullscreen.addEventListener('click', async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen() } catch (_) { } }); document.addEventListener('fullscreenchange', () => { fullscreen.textContent = document.fullscreenElement ? '⤢' : '⛶'; fullscreen.setAttribute('aria-label', document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран') }); document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX }, { passive: true }); document.addEventListener('touchend', e => { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 65) step(dx < 0 ? 1 : -1); touchX = null }, { passive: true }); show(0) })();
+  </script>
+</body>
+
+</html>
